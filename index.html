@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>매화 책대장 앱 설치 및 사용 가이드</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #FF6B6B;
+    --primary-dark: #E84545;
+    --secondary: #4ECDC4;
+    --accent-yellow: #FFE66D;
+    --accent-blue: #45B7D1;
+    --accent-purple: #A06CD5;
+    --accent-green: #7BC47F;
+    --bg-warm: #FFF9F0;
+    --bg-card: #FFFFFF;
+    --text-dark: #2D3436;
+    --text-mid: #636E72;
+    --text-light: #B2BEC3;
+    --border-soft: #F0E6D8;
+    --shadow-card: 0 8px 32px rgba(0,0,0,0.08);
+    --radius: 20px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg-warm);
+    color: var(--text-dark);
+    line-height: 1.7;
+  }
+
+  /* ── Cover / Device Select ── */
+  .cover {
+    background: linear-gradient(135deg, #FF6B6B 0%, #FF8E8E 30%, #FFB4B4 60%, #FFD4D4 100%);
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cover::before {
+    content: '';
+    position: absolute;
+    top: -50px; right: -50px;
+    width: 300px; height: 300px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%;
+  }
+  .cover::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: -80px;
+    width: 400px; height: 400px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 50%;
+  }
+
+  .cover-icon {
+    font-size: 80px;
+    margin-bottom: 16px;
+    filter: drop-shadow(0 8px 24px rgba(0,0,0,0.15));
+    animation: float 3s ease-in-out infinite;
+    position: relative; z-index: 1;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .cover h1 {
+    font-size: 42px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    margin-bottom: 6px;
+    position: relative; z-index: 1;
+  }
+
+  .cover .subtitle {
+    font-size: 18px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.9);
+    margin-bottom: 36px;
+    position: relative; z-index: 1;
+  }
+
+  .cover .url-badge {
+    background: rgba(255,255,255,0.95);
+    color: var(--primary-dark);
+    font-size: 16px;
+    font-weight: 700;
+    padding: 12px 28px;
+    border-radius: 50px;
+    display: inline-block;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+    position: relative; z-index: 1;
+    margin-bottom: 40px;
+  }
+
+  .device-select-label {
+    color: rgba(255,255,255,0.85);
+    font-weight: 600;
+    font-size: 16px;
+    margin-bottom: 16px;
+    position: relative; z-index: 1;
+  }
+
+  .device-select {
+    display: flex;
+    gap: 20px;
+    position: relative; z-index: 1;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .device-btn {
+    width: 200px;
+    background: rgba(255,255,255,0.97);
+    border: none;
+    border-radius: 24px;
+    padding: 30px 20px 26px;
+    cursor: pointer;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+  .device-btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 5px;
+  }
+  .device-btn.android::before { background: linear-gradient(90deg, #7BC47F, #4ECDC4); }
+  .device-btn.iphone::before { background: linear-gradient(90deg, #45B7D1, #A06CD5); }
+
+  .device-btn:hover {
+    transform: translateY(-6px) scale(1.03);
+    box-shadow: 0 16px 48px rgba(0,0,0,0.18);
+  }
+  .device-btn:active { transform: translateY(-2px) scale(1.01); }
+
+  .device-btn .db-icon { font-size: 52px; }
+  .device-btn .db-label { font-size: 18px; font-weight: 800; color: var(--text-dark); }
+  .device-btn .db-sub { font-size: 13px; font-weight: 400; color: var(--text-mid); }
+  .device-btn .db-arrow {
+    margin-top: 4px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    padding: 6px 20px;
+    border-radius: 20px;
+  }
+  .device-btn.android .db-arrow { background: linear-gradient(135deg, #7BC47F, #4ECDC4); }
+  .device-btn.iphone .db-arrow { background: linear-gradient(135deg, #45B7D1, #A06CD5); }
+
+  .cover .deco-books {
+    position: absolute;
+    bottom: 24px;
+    font-size: 32px;
+    letter-spacing: 14px;
+    opacity: 0.25;
+    z-index: 0;
+  }
+
+  /* ── Guide Pages ── */
+  .guide-page { display: none; animation: fadeIn 0.4s ease; }
+  .guide-page.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Sticky Back Bar ── */
+  .back-bar {
+    position: sticky;
+    top: 0; z-index: 100;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+  }
+  .back-bar.android-bar { background: rgba(232,245,233,0.92); }
+  .back-bar.iphone-bar { background: rgba(227,242,253,0.92); }
+
+  .back-btn {
+    background: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 8px 18px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    transition: all 0.2s;
+    font-family: 'Noto Sans KR', sans-serif;
+    color: var(--text-dark);
+  }
+  .back-btn:hover { transform: scale(1.04); box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+
+  .back-bar .bar-title { font-size: 15px; font-weight: 700; }
+  .android-bar .bar-title { color: #2E7D32; }
+  .iphone-bar .bar-title { color: #1565C0; }
+
+  /* ── Container ── */
+  .container { max-width: 800px; margin: 0 auto; padding: 0 20px; }
+
+  /* ── Section ── */
+  .section { padding: 48px 0 32px; }
+  .section:first-of-type { padding-top: 24px; }
+
+  .section-header { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+
+  .step-number {
+    width: 52px; height: 52px;
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 900; color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  }
+
+  .section-title { font-size: 26px; font-weight: 900; letter-spacing: -0.5px; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-card);
+    border: 1px solid var(--border-soft);
+    position: relative; overflow: hidden;
+  }
+  .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; }
+  .card.android::before { background: linear-gradient(90deg, #7BC47F, #4ECDC4); }
+  .card.iphone::before { background: linear-gradient(90deg, #45B7D1, #A06CD5); }
+  .card.signup::before { background: linear-gradient(90deg, #FFE66D, #FF6B6B); }
+  .card.login::before { background: linear-gradient(90deg, #A06CD5, #FF6B6B); }
+  .card.record::before { background: linear-gradient(90deg, #4ECDC4, #45B7D1); }
+  .card.child-rec::before { background: linear-gradient(90deg, #FFE66D, #7BC47F); }
+  .card.home::before { background: linear-gradient(90deg, #FF6B6B, #FFE66D); }
+  .card.manage::before { background: linear-gradient(90deg, #A06CD5, #4ECDC4); }
+  .card.lib::before { background: linear-gradient(90deg, #45B7D1, #FFE66D); }
+  .card.warn::before { background: linear-gradient(90deg, #FF6B6B, #E84545); }
+
+  .card-label {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px;
+    padding: 5px 12px; border-radius: 8px; margin-bottom: 16px;
+  }
+  .card-label.green { background: #E8F8E9; color: #2E7D32; }
+  .card-label.blue { background: #E3F2FD; color: #1565C0; }
+  .card-label.yellow { background: #FFF8E1; color: #F57F17; }
+  .card-label.purple { background: #F3E5F5; color: #7B1FA2; }
+  .card-label.red { background: #FFEBEE; color: #C62828; }
+  .card-label.teal { background: #E0F2F1; color: #00695C; }
+
+  .card h3 { font-size: 20px; font-weight: 800; margin-bottom: 18px; display: flex; align-items: center; gap: 10px; }
+
+  /* ── Steps ── */
+  .step-list { list-style: none; counter-reset: step-counter; }
+  .step-list li {
+    counter-increment: step-counter;
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 14px 0; border-bottom: 1px dashed var(--border-soft);
+  }
+  .step-list li:last-child { border-bottom: none; }
+  .step-list li::before {
+    content: counter(step-counter);
+    min-width: 34px; height: 34px;
+    background: linear-gradient(135deg, #f8f4ef, #efe8dd);
+    border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 15px; color: var(--text-dark);
+    flex-shrink: 0; margin-top: 2px;
+  }
+
+  .step-content { flex: 1; }
+  .step-content strong { color: var(--primary-dark); }
+
+  .action {
+    display: inline-block; background: #FFF0F0; color: var(--primary-dark);
+    font-weight: 700; padding: 2px 10px; border-radius: 6px; font-size: 14px;
+  }
+
+  .browser-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: #E8F5E9; color: #2E7D32;
+    font-weight: 700; padding: 3px 10px; border-radius: 6px; font-size: 13px;
+  }
+  .browser-tag.safari { background: #E3F2FD; color: #1565C0; }
+
+  .visual-step {
+    display: flex; align-items: center; gap: 12px;
+    background: #FAFAFA; border-radius: 14px; padding: 14px 18px;
+    margin: 8px 0; border: 1px solid #f0f0f0;
+  }
+  .visual-step .vs-icon { font-size: 30px; flex-shrink: 0; }
+  .visual-step .vs-arrow { font-size: 18px; color: var(--text-light); flex-shrink: 0; }
+  .visual-step .vs-text { font-size: 14px; font-weight: 500; color: var(--text-mid); }
+
+  .tip-box {
+    background: linear-gradient(135deg, #FFF8E1, #FFF3CD);
+    border-radius: 14px; padding: 16px 18px; margin-top: 14px;
+    display: flex; align-items: flex-start; gap: 10px; border: 1px solid #FFE082;
+  }
+  .tip-box .tip-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+  .tip-box .tip-text { font-size: 14px; color: #795548; font-weight: 500; line-height: 1.7; }
+  .tip-box.danger { background: linear-gradient(135deg, #FFEBEE, #FFCDD2); border-color: #EF9A9A; }
+  .tip-box.danger .tip-text { color: #B71C1C; }
+  .tip-box.info { background: linear-gradient(135deg, #E8F5E9, #C8E6C9); border-color: #A5D6A7; }
+  .tip-box.info .tip-text { color: #1B5E20; }
+
+  .phone-mockup {
+    width: 200px; margin: 16px auto; background: #1a1a1a;
+    border-radius: 28px; padding: 10px; box-shadow: 0 12px 40px rgba(0,0,0,0.18);
+  }
+  .phone-screen {
+    background: #fff; border-radius: 20px; overflow: hidden;
+    text-align: center; padding: 20px 14px;
+  }
+  .phone-screen .ps-icon { font-size: 40px; margin-bottom: 8px; }
+  .phone-screen .ps-title { font-size: 15px; font-weight: 800; color: var(--primary-dark); margin-bottom: 4px; }
+  .phone-screen .ps-url { font-size: 10px; color: var(--text-light); background: #f5f5f5; padding: 3px 8px; border-radius: 6px; display: inline-block; }
+  .phone-screen .ps-btn {
+    display: block; margin: 12px auto 0; background: var(--primary); color: #fff;
+    font-weight: 700; font-size: 12px; padding: 9px 16px; border-radius: 10px; border: none; width: 100%;
+  }
+
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+  .info-item {
+    background: #FAFAFA; border-radius: 14px; padding: 14px;
+    text-align: center; border: 1px solid #f0f0f0;
+  }
+  .info-item .ii-icon { font-size: 26px; margin-bottom: 4px; }
+  .info-item .ii-label { font-size: 11px; color: var(--text-mid); font-weight: 500; }
+  .info-item .ii-value { font-size: 14px; font-weight: 800; color: var(--text-dark); }
+
+  .section-divider {
+    height: 3px; background: linear-gradient(90deg, transparent, var(--border-soft), transparent);
+    margin: 16px 0; border: none;
+  }
+
+  .form-preview { background: #FAFAFA; border-radius: 14px; padding: 18px; margin: 14px 0; border: 1px solid #f0f0f0; }
+  .form-field { margin-bottom: 10px; }
+  .form-field label { display: block; font-size: 12px; font-weight: 700; color: var(--text-mid); margin-bottom: 3px; }
+  .form-field .field-box {
+    background: #fff; border: 2px solid #E0E0E0; border-radius: 10px;
+    padding: 9px 12px; font-size: 14px; color: var(--text-light);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .form-field .field-box.required { border-color: var(--primary); }
+  .badge { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; flex-shrink: 0; }
+  .badge.req { background: #FFEBEE; color: #C62828; }
+  .badge.opt { background: #E8F5E9; color: #2E7D32; }
+  .class-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .class-chip { padding: 7px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; border: 2px solid #E0E0E0; background: #fff; }
+  .class-chip:nth-child(1) { border-color: #FFE082; background: #FFFDE7; color: #F57F17; }
+  .class-chip:nth-child(2) { border-color: #80CBC4; background: #E0F2F1; color: #00695C; }
+  .class-chip:nth-child(3) { border-color: #CE93D8; background: #F3E5F5; color: #7B1FA2; }
+  .class-chip:nth-child(4) { border-color: #90CAF9; background: #E3F2FD; color: #1565C0; }
+
+  .warning-list { list-style: none; }
+  .warning-list li { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px dashed #FFCDD2; }
+  .warning-list li:last-child { border-bottom: none; }
+  .warning-list .w-icon { font-size: 22px; flex-shrink: 0; }
+  .warning-list .w-text { font-size: 14px; font-weight: 500; color: #B71C1C; line-height: 1.6; }
+
+  .footer { text-align: center; padding: 50px 20px; color: var(--text-light); font-size: 13px; }
+  .footer .f-emoji { font-size: 36px; margin-bottom: 10px; }
+
+  @media (max-width: 600px) {
+    .cover h1 { font-size: 32px; }
+    .cover .subtitle { font-size: 16px; }
+    .cover .url-badge { font-size: 14px; padding: 10px 20px; }
+    .device-btn { width: 160px; padding: 24px 14px 20px; }
+    .device-btn .db-icon { font-size: 42px; }
+    .device-btn .db-label { font-size: 16px; }
+    .section-title { font-size: 22px; }
+    .card { padding: 22px 18px; }
+    .info-grid { grid-template-columns: 1fr; }
+    .card h3 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ COVER + DEVICE SELECT ═══════════ -->
+<div class="cover" id="coverPage">
+  <div class="cover-icon">📚</div>
+  <h1>매화 책대장</h1>
+  <p class="subtitle">앱 설치 및 사용 가이드</p>
+  <div class="url-badge">🌐 bookdjmaehwa.web.app</div>
+
+  <p class="device-select-label">사용하시는 기기를 선택해주세요</p>
+
+  <div class="device-select">
+    <button class="device-btn android" onclick="showGuide('android')">
+      <span class="db-icon">🤖</span>
+      <span class="db-label">Android</span>
+      <span class="db-sub">삼성, LG 등</span>
+      <span class="db-arrow">가이드 보기 →</span>
+    </button>
+    <button class="device-btn iphone" onclick="showGuide('iphone')">
+      <span class="db-icon">🍎</span>
+      <span class="db-label">iPhone</span>
+      <span class="db-sub">아이폰, 아이패드</span>
+      <span class="db-arrow">가이드 보기 →</span>
+    </button>
+  </div>
+
+  <div class="deco-books">📖 📗 📘 📙 📕</div>
+</div>
+
+
+<!-- ═══════════ ANDROID GUIDE ═══════════ -->
+<div class="guide-page" id="androidGuide">
+  <div class="back-bar android-bar">
+    <button class="back-btn" onclick="goBack()">← 돌아가기</button>
+    <span class="bar-title">🤖 Android 가이드</span>
+  </div>
+  <div class="container">
+    <div class="section">
+      <div class="section-header">
+        <div class="step-number" style="background:linear-gradient(135deg,#7BC47F,#4ECDC4);">1</div>
+        <h2 class="section-title">앱 설치하기</h2>
+      </div>
+      <div class="card android">
+        <span class="card-label green">🤖 안드로이드</span>
+        <h3>Chrome에서 설치하기</h3>
+        <div class="visual-step">
+          <span class="vs-icon">🌐</span>
+          <span class="vs-arrow">→</span>
+          <span class="vs-text"><span class="browser-tag">Chrome</span> 브라우저를 열어주세요</span>
+        </div>
+        <ol class="step-list">
+          <li><div class="step-content"><span class="browser-tag">Chrome</span> 브라우저를 열어주세요<br><small style="color:var(--text-light);">(반드시 Chrome이어야 합니다)</small></div></li>
+          <li><div class="step-content">주소창에 <strong>bookdjmaehwa.web.app</strong> 입력 후 접속</div></li>
+          <li><div class="step-content">로그인 화면의 <span class="action">📲 앱 설치하기</span> 버튼 클릭</div></li>
+          <li><div class="step-content">"앱을 설치하시겠습니까?" 팝업이 뜨면 <span class="action">설치</span> 클릭</div></li>
+          <li><div class="step-content">홈 화면에 <strong>"책대장"</strong> 아이콘이 생기면 완료! 🎉</div></li>
+        </ol>
+        <div class="tip-box">
+          <span class="tip-icon">💡</span>
+          <span class="tip-text">설치 버튼이 안 보이면?<br>Chrome 오른쪽 상단 <strong>⋮ 메뉴</strong> → <strong>"앱 설치"</strong> 또는 <strong>"홈 화면에 추가"</strong></span>
+        </div>
+      </div>
+    </div>
+    <hr class="section-divider">
+    <div class="section">
+      <div class="section-header">
+        <div class="step-number" style="background:linear-gradient(135deg,#FFE66D,#FFC107);">2</div>
+        <h2 class="section-title">회원가입</h2>
+      </div>
+      <div class="card signup">
+        <span class="card-label yellow">✏️ 회원가입</span>
+        <h3>📝 가입 정보 입력하기</h3>
+        <ol class="step-list">
+          <li><div class="step-content">앱을 열고 <span class="action">✏️ 회원가입</span> 클릭</div></li>
+          <li><div class="step-content">아래 정보를 입력합니다</div></li>
+        </ol>
+        <div class="form-preview">
+          <div class="form-field"><label>부모님 이름</label><div class="field-box required"><span>홍길동</span><span class="badge req">필수</span></div><small style="color:var(--text-light);display:block;margin-top:3px;">로그인할 때 사용합니다</small></div>
+          <div class="form-field"><label>부모님2 이름</label><div class="field-box"><span>김영희</span><span class="badge opt">선택</span></div><small style="color:var(--text-light);display:block;margin-top:3px;">아빠/엄마 모두 로그인하려면 입력</small></div>
+          <div class="form-field"><label>비밀번호</label><div class="field-box required"><span>●●●●</span><span class="badge req">필수</span></div></div>
+          <div class="form-field"><label>비밀번호 확인</label><div class="field-box required"><span>●●●●</span><span class="badge req">필수</span></div></div>
+          <div class="form-field"><label>아이 이름</label><div class="field-box required"><span>홍아이</span><span class="badge req">필수</span></div></div>
+          <div class="form-field"><label>반 선택</label><div class="class-chips"><span class="class-chip">☀️ 빛나는반</span><span class="class-chip">🌿 해맑은반</span><span class="class-chip">🌙 꿈꾸는반</span><span class="class-chip">🦉 슬기로운반</span></div></div>
+        </div>
+        <ol class="step-list" start="3" style="counter-reset:step-counter 2;"><li><div class="step-content"><span class="action">가입하기</span> 클릭</div></li></ol>
+        <div class="tip-box info"><span class="tip-icon">✅</span><span class="tip-text">부모님1, 부모님2 이름 모두 <strong>같은 비밀번호</strong>로 각각 로그인할 수 있습니다.</span></div>
+      </div>
+    </div>
+    <hr class="section-divider">
+    <div class="section">
+      <div class="section-header">
+        <div class="step-number" style="background:linear-gradient(135deg,#A06CD5,#7B1FA2);">3</div>
+        <h2 class="section-title">로그인</h2>
+      </div>
+      <div class="card login">
+        <span class="card-label purple">🔐 로그인</span>
+        <h3>👨‍👩‍👧 부모님 로그인</h3>
+        <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;">
+          <div style="flex:1;min-width:220px;">
+            <ol class="step-list">
+              <li><div class="step-content"><span class="action">👨‍👩‍👧 부모님 로그인</span> 클릭</div></li>
+              <li><div class="step-content"><strong>이름</strong>과 <strong>비밀번호</strong> 입력</div></li>
+              <li><div class="step-content"><strong>"로그인 유지"</strong>에 체크하면 앱을 닫아도 로그인 유지 ✨</div></li>
+              <li><div class="step-content"><span class="action">로그인</span> 클릭</div></li>
+            </ol>
+          </div>
+          <div class="phone-mockup">
+            <div class="phone-screen">
+              <div class="ps-icon">📚</div>
+              <div class="ps-title">매화 책대장</div>
+              <div class="ps-url">bookdjmaehwa.web.app</div>
+              <div style="margin-top:14px;text-align:left;">
+                <div style="font-size:11px;color:#999;margin-bottom:3px;">이름</div>
+                <div style="background:#f5f5f5;padding:7px 9px;border-radius:7px;font-size:11px;color:#bbb;margin-bottom:8px;">홍길동</div>
+                <div style="font-size:11px;color:#999;margin-bottom:3px;">비밀번호</div>
+                <div style="background:#f5f5f5;padding:7px 9px;border-radius:7px;font-size:11px;color:#bbb;margin-bottom:8px;">●●●●</div>
+                <div style="font-size:10px;color:#999;display:flex;align-items:center;gap:4px;">
+                  <span style="display:inline-block;width:13px;height:13px;border:2px solid var(--primary);border-radius:3px;background:var(--primary);position:relative;"><span style="color:#fff;font-size:9px;position:absolute;top:-1px;left:1px;">✓</span></span>
+                  로그인 유지
+                </div>
+              </div>
+              <div class="ps-btn">로그인</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <hr class="section-divider">
+    <div class="section">
+      <div class="section-header">
+        <div class="step-number" style="background:linear-gradient(135deg,#4ECDC4,#00897B);">📖</div>
+        <h2 class="section-title">사용 방법</h2>
+      </div>
+      <div class="card record"><span class="card-label teal">📝 독서 기록</span><h3>📝 책 읽은 후 기록하기</h3>
+        <ol class="step-list">
+          <li><div class="step-content">홈 화면에서 <span class="action">📝 독서 기록</span> 클릭</div></li>
+          <li><div class="step-content"><strong>책 제목</strong>을 입력하면 자동으로 검색됩니다 🔍</div></li>
+          <li><div class="step-content">검색 결과에서 선택하거나, 새 책이면 <strong>제목</strong>과 <strong>저자</strong>를 직접 입력</div></li>
+          <li><div class="step-content"><strong>날짜</strong> 선택, <strong>느낌</strong> 선택</div></li>
+          <li><div class="step-content"><span class="action">기록 저장하기</span> 클릭</div></li>
+        </ol>
+      </div>
+      <div class="card child-rec"><span class="card-label yellow">👶 아이 모드</span><h3>👶 아이가 직접 기록하기</h3>
+        <ol class="step-list">
+          <li><div class="step-content">홈 화면에서 <span class="action">👶 아이가 직접</span> 클릭</div></li>
+          <li><div class="step-content"><strong>큰 글씨 모드</strong>로 아이가 직접 책 이름과 느낌을 입력할 수 있어요! 🌟</div></li>
+        </ol>
+      </div>
+      <div class="card home"><span class="card-label red">🏠 홈 화면</span><h3>🏠 홈 화면 보는 법</h3>
+        <div class="info-grid">
+          <div class="info-item"><div class="ii-icon">📚</div><div class="ii-label">총 독서량</div><div class="ii-value">전체 읽은 책 수</div></div>
+          <div class="info-item"><div class="ii-icon">📅</div><div class="ii-label">이번 달</div><div class="ii-value">이달의 독서량</div></div>
+          <div class="info-item"><div class="ii-icon">🏅</div><div class="ii-label">뱃지 진행</div><div class="ii-value">100권마다 뱃지!</div></div>
+          <div class="info-item"><div class="ii-icon">🎯</div><div class="ii-label">이번 주 목표</div><div class="ii-value">기본 5권</div></div>
+        </div>
+        <div class="visual-step" style="justify-content:center;"><span class="vs-icon">📆</span><span class="vs-text">달력에서 책을 읽은 날에 <strong>✅</strong> 표시가 됩니다</span></div>
+      </div>
+      <div class="card manage"><span class="card-label purple">👶 아이관리</span><h3>👶 아이 관리</h3>
+        <div class="visual-step"><span class="vs-icon">👇</span><span class="vs-text">하단 <strong>"👶 아이관리"</strong> 탭에서</span></div>
+        <ul style="list-style:none;padding:0;margin:10px 0 0;">
+          <li style="padding:7px 0;display:flex;align-items:center;gap:10px;"><span style="font-size:18px;">➕</span> 아이 추가 / 수정 / 삭제</li>
+          <li style="padding:7px 0;display:flex;align-items:center;gap:10px;"><span style="font-size:18px;">🎯</span> 주간 목표 변경 가능</li>
+        </ul>
+        <div class="tip-box info"><span class="tip-icon">🤝</span><span class="tip-text">아이와 이번 주 몇 권 읽을지 <strong>약속</strong>해보세요!</span></div>
+      </div>
+      <div class="card lib"><span class="card-label blue">🔍 도서관</span><h3>🔍 도서관</h3>
+        <div class="visual-step"><span class="vs-icon">👇</span><span class="vs-text">하단 <strong>"🔍 도서관"</strong> 탭에서</span></div>
+        <p style="padding:10px 0;font-size:14px;color:var(--text-mid);">우리 유치원 아이들이 읽은 <strong>모든 책</strong>을 검색할 수 있습니다. 📖</p>
+      </div>
+    </div>
+    <hr class="section-divider">
+    <div class="section">
+      <div class="section-header">
+        <div class="step-number" style="background:linear-gradient(135deg,#FF6B6B,#C62828);">⚠️</div>
+        <h2 class="section-title">주의사항</h2>
+      </div>
+      <div class="card warn"><span class="card-label red">🚨 꼭 확인해주세요</span><h3>⚠️ 꼭 지켜주세요!</h3>
+        <ul class="warning-list">
+          <li><span class="w-icon">🤖</span><span class="w-text">Android는 반드시 <strong>Chrome</strong>에서 접속해주세요</span></li>
+          <li><span class="w-icon">🚫</span><span class="w-text"><strong>카카오톡 / 네이버</strong> 내장 브라우저에서는 앱 설치가 되지 않습니다</span></li>
+          <li><span class="w-icon">🆘</span><span class="w-text">문제가 있으면 <strong>담당 선생님</strong>께 알려주세요!</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer"><div class="f-emoji">📚🌸</div><p style="font-weight:700;color:var(--text-mid);font-size:15px;margin-bottom:4px;">매화 책대장</p><p>우리 아이의 독서 습관을 함께 만들어가요</p></div>
+  </div>
+</div>
+
+
+<!-- ═══════════ IPHONE GUIDE ═══════════ -->
+<div class="guide-page" id="iphoneGuide">
+  <div class="back-bar iphone-bar">
+    <button class="back-btn" onclick="goBack()">← 돌아가기</button>
+    <span class="bar-title">🍎 iPhone 가이드</span>
+  </div>
+  <div class="container">
+    <div class="section">
+      <div class="section-header">
+        <div class="step-number" style="background:linear-gradient(135deg,#45B7D1,#A06CD5);">1</div>
+        <h2 class="section-title">앱 설치하기</h2>
+      </div>
+      <div class="card iphone">
+        <span class="card-label blue">🍎 아이폰</span>
+        <h3>Safari에서 설치하기</h3>
+        <div class="visual-step">
+          <span class="vs-icon">🧭</span>
+          <span class="vs-arrow">→</span>
+          <span class="vs-text"><span class="browser-tag safari">Safari</span> 브라우저를 열어주세요</span>
+        </div>
+        <ol class="step-list">
+          <li><div class="step-content"><span class="browser-tag safari">Safari</span> 브라우저를 열어주세요<br><small style="color:var(--text-light);">(반드시 Safari여야 합니다!)</small></div></li>
+          <li><div class="step-content">주소창에 <strong>bookdjmaehwa.web.app</strong> 입력 후 접속</div></li>
+          <li><div class="step-content">화면 하단의 <strong>공유 버튼</strong> 클릭<br><span style="font-size:26px;display:inline-block;margin-top:5px;background:#f0f0f0;padding:3px 10px;border-radius:8px;">□↑</span><br><small style="color:var(--text-light);">네모에서 화살표 나가는 모양</small></div></li>
+          <li><div class="step-content">아래로 스크롤하여 <span class="action">홈 화면에 추가</span> 클릭</div></li>
+          <li><div class="step-content">오른쪽 상단 <span class="action">추가</span> 클릭</div></li>
+          <li><div class="step-content">홈 화면에 <strong>"책대장"</strong> 아이콘이 생기면 완료! 🎉</div></li>
+        </ol>
+        <div class="tip-box">
+          <span class="tip-icon">💡</span>
+          <span class="tip-text">카카오톡이나 문자로 링크를 받은 경우:<br>링크를 <strong>길게 눌러</strong> → <strong>"Safari로 열기"</strong>를 선택해주세요.</span>
+        </div>
+        <div class="tip-box danger" style="margin-top:10px;">
+          <span class="tip-icon">🚫</span>
+          <span class="tip-text">카카오톡이나 네이버 앱에서 바로 열면 <strong>앱 설치가 안 됩니다!</strong><br>반드시 Safari에서 열어주세요.</span>
+        </div>
+      </div>
+    </div>
+    <hr class="section-divider">
+    <div class="section">
+      <div class="section-header">
+        <div class="step-number" style="background:linear-gradient(135deg,#FFE66D,#FFC107);">2</div>
+        <h2 class="section-title">회원가입</h2>
+      </div>
+      <div class="card signup">
+        <span class="card-label yellow">✏️ 회원가입</span>
+        <h3>📝 가입 정보 입력하기</h3>
+        <ol class="step-list">
+          <li><div class="step-content">앱을 열고 <span class="action">✏️ 회원가입</span> 클릭</div></li>
+          <li><div class="step-content">아래 정보를 입력합니다</div></li>
+        </ol>
+        <div class="form-preview">
+          <div class="form-field"><label>부모님 이름</label><div class="field-box required"><span>홍길동</span><span class="badge req">필수</span></div><small style="color:var(--text-light);display:block;margin-top:3px;">로그인할 때 사용합니다</small></div>
+          <div class="form-field"><label>부모님2 이름</label><div class="field-box"><span>김영희</span><span class="badge opt">선택</span></div><small style="color:var(--text-light);display:block;margin-top:3px;">아빠/엄마 모두 로그인하려면 입력</small></div>
+          <div class="form-field"><label>비밀번호</label><div class="field-box required"><span>●●●●</span><span class="badge req">필수</span></div></div>
+          <div class="form-field"><label>비밀번호 확인</label><div class="field-box required"><span>●●●●</span><span class="badge req">필수</span></div></div>
+          <div class="form-field"><label>아이 이름</label><div class="field-box required"><span>홍아이</span><span class="badge req">필수</span></div></div>
+          <div class="form-field"><label>반 선택</label><div class="class-chips"><span class="class-chip">☀️ 빛나는반</span><span class="class-chip">🌿 해맑은반</span><span class="class-chip">🌙 꿈꾸는반</span><span class="class-chip">🦉 슬기로운반</span></div></div>
+        </div>
+        <ol class="step-list" start="3" style="counter-reset:step-counter 2;"><li><div class="step-content"><span class="action">가입하기</span> 클릭</div></li></ol>
+        <div class="tip-box info"><span class="tip-icon">✅</span><span class="tip-text">부모님1, 부모님2 이름 모두 <strong>같은 비밀번호</strong>로 각각 로그인할 수 있습니다.</span></div>
+      </div>
+    </div>
+    <hr class="section-divider">
+    <div class="section">
+      <div class="section-header">
+        <div class="step-number" style="background:linear-gradient(135deg,#A06CD5,#7B1FA2);">3</div>
+        <h2 class="section-title">로그인</h2>
+      </div>
+      <div class="card login">
+        <span class="card-label purple">🔐 로그인</span>
+        <h3>👨‍👩‍👧 부모님 로그인</h3>
+        <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;">
+          <div style="flex:1;min-width:220px;">
+            <ol class="step-list">
+              <li><div class="step-content"><span class="action">👨‍👩‍👧 부모님 로그인</span> 클릭</div></li>
+              <li><div class="step-content"><strong>이름</strong>과 <strong>비밀번호</strong> 입력</div></li>
+              <li><div class="step-content"><strong>"로그인 유지"</strong>에 체크하면 앱을 닫아도 로그인 유지 ✨</div></li>
+              <li><div class="step-content"><span class="action">로그인</span> 클릭</div></li>
+            </ol>
+          </div>
+          <div class="phone-mockup">
+            <div class="phone-screen">
+              <div class="ps-icon">📚</div>
+              <div class="ps-title">매화 책대장</div>
+              <div class="ps-url">bookdjmaehwa.web.app</div>
+              <div style="margin-top:14px;text-align:left;">
+                <div style="font-size:11px;color:#999;margin-bottom:3px;">이름</div>
+                <div style="background:#f5f5f5;padding:7px 9px;border-radius:7px;font-size:11px;color:#bbb;margin-bottom:8px;">홍길동</div>
+                <div style="font-size:11px;color:#999;margin-bottom:3px;">비밀번호</div>
+                <div style="background:#f5f5f5;padding:7px 9px;border-radius:7px;font-size:11px;color:#bbb;margin-bottom:8px;">●●●●</div>
+                <div style="font-size:10px;color:#999;display:flex;align-items:center;gap:4px;">
+                  <span style="display:inline-block;width:13px;height:13px;border:2px solid var(--primary);border-radius:3px;background:var(--primary);position:relative;"><span style="color:#fff;font-size:9px;position:absolute;top:-1px;left:1px;">✓</span></span>
+                  로그인 유지
+                </div>
+              </div>
+              <div class="ps-btn">로그인</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <hr class="section-divider">
+    <div class="section">
+      <div class="section-header">
+        <div class="step-number" style="background:linear-gradient(135deg,#4ECDC4,#00897B);">📖</div>
+        <h2 class="section-title">사용 방법</h2>
+      </div>
+      <div class="card record"><span class="card-label teal">📝 독서 기록</span><h3>📝 책 읽은 후 기록하기</h3>
+        <ol class="step-list">
+          <li><div class="step-content">홈 화면에서 <span class="action">📝 독서 기록</span> 클릭</div></li>
+          <li><div class="step-content"><strong>책 제목</strong>을 입력하면 자동으로 검색됩니다 🔍</div></li>
+          <li><div class="step-content">검색 결과에서 선택하거나, 새 책이면 <strong>제목</strong>과 <strong>저자</strong>를 직접 입력</div></li>
+          <li><div class="step-content"><strong>날짜</strong> 선택, <strong>느낌</strong> 선택</div></li>
+          <li><div class="step-content"><span class="action">기록 저장하기</span> 클릭</div></li>
+        </ol>
+      </div>
+      <div class="card child-rec"><span class="card-label yellow">👶 아이 모드</span><h3>👶 아이가 직접 기록하기</h3>
+        <ol class="step-list">
+          <li><div class="step-content">홈 화면에서 <span class="action">👶 아이가 직접</span> 클릭</div></li>
+          <li><div class="step-content"><strong>큰 글씨 모드</strong>로 아이가 직접 책 이름과 느낌을 입력할 수 있어요! 🌟</div></li>
+        </ol>
+      </div>
+      <div class="card home"><span class="card-label red">🏠 홈 화면</span><h3>🏠 홈 화면 보는 법</h3>
+        <div class="info-grid">
+          <div class="info-item"><div class="ii-icon">📚</div><div class="ii-label">총 독서량</div><div class="ii-value">전체 읽은 책 수</div></div>
+          <div class="info-item"><div class="ii-icon">📅</div><div class="ii-label">이번 달</div><div class="ii-value">이달의 독서량</div></div>
+          <div class="info-item"><div class="ii-icon">🏅</div><div class="ii-label">뱃지 진행</div><div class="ii-value">100권마다 뱃지!</div></div>
+          <div class="info-item"><div class="ii-icon">🎯</div><div class="ii-label">이번 주 목표</div><div class="ii-value">기본 5권</div></div>
+        </div>
+        <div class="visual-step" style="justify-content:center;"><span class="vs-icon">📆</span><span class="vs-text">달력에서 책을 읽은 날에 <strong>✅</strong> 표시가 됩니다</span></div>
+      </div>
+      <div class="card manage"><span class="card-label purple">👶 아이관리</span><h3>👶 아이 관리</h3>
+        <div class="visual-step"><span class="vs-icon">👇</span><span class="vs-text">하단 <strong>"👶 아이관리"</strong> 탭에서</span></div>
+        <ul style="list-style:none;padding:0;margin:10px 0 0;">
+          <li style="padding:7px 0;display:flex;align-items:center;gap:10px;"><span style="font-size:18px;">➕</span> 아이 추가 / 수정 / 삭제</li>
+          <li style="padding:7px 0;display:flex;align-items:center;gap:10px;"><span style="font-size:18px;">🎯</span> 주간 목표 변경 가능</li>
+        </ul>
+        <div class="tip-box info"><span class="tip-icon">🤝</span><span class="tip-text">아이와 이번 주 몇 권 읽을지 <strong>약속</strong>해보세요!</span></div>
+      </div>
+      <div class="card lib"><span class="card-label blue">🔍 도서관</span><h3>🔍 도서관</h3>
+        <div class="visual-step"><span class="vs-icon">👇</span><span class="vs-text">하단 <strong>"🔍 도서관"</strong> 탭에서</span></div>
+        <p style="padding:10px 0;font-size:14px;color:var(--text-mid);">우리 유치원 아이들이 읽은 <strong>모든 책</strong>을 검색할 수 있습니다. 📖</p>
+      </div>
+    </div>
+    <hr class="section-divider">
+    <div class="section">
+      <div class="section-header">
+        <div class="step-number" style="background:linear-gradient(135deg,#FF6B6B,#C62828);">⚠️</div>
+        <h2 class="section-title">주의사항</h2>
+      </div>
+      <div class="card warn"><span class="card-label red">🚨 꼭 확인해주세요</span><h3>⚠️ 꼭 지켜주세요!</h3>
+        <ul class="warning-list">
+          <li><span class="w-icon">🍎</span><span class="w-text">iPhone은 반드시 <strong>Safari</strong>에서 접속해주세요</span></li>
+          <li><span class="w-icon">🚫</span><span class="w-text"><strong>카카오톡 / 네이버</strong> 내장 브라우저에서는 앱 설치가 되지 않습니다</span></li>
+          <li><span class="w-icon">💡</span><span class="w-text">링크를 받으면 <strong>길게 눌러 → Safari로 열기</strong>를 선택해주세요</span></li>
+          <li><span class="w-icon">🆘</span><span class="w-text">문제가 있으면 <strong>담당 선생님</strong>께 알려주세요!</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer"><div class="f-emoji">📚🌸</div><p style="font-weight:700;color:var(--text-mid);font-size:15px;margin-bottom:4px;">매화 책대장</p><p>우리 아이의 독서 습관을 함께 만들어가요</p></div>
+  </div>
+</div>
+
+<script>
+  function showGuide(type) {
+    document.getElementById('coverPage').style.display = 'none';
+    if (type === 'android') {
+      document.getElementById('androidGuide').classList.add('active');
+      document.getElementById('iphoneGuide').classList.remove('active');
+    } else {
+      document.getElementById('iphoneGuide').classList.add('active');
+      document.getElementById('androidGuide').classList.remove('active');
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function goBack() {
+    document.getElementById('androidGuide').classList.remove('active');
+    document.getElementById('iphoneGuide').classList.remove('active');
+    document.getElementById('coverPage').style.display = 'flex';
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+</script>
+
+</body>
+</html>
